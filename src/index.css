@@ -1,0 +1,366 @@
+/* Tokens follow ~/.claude/DESIGN.md (paper + ink, one accent), scaled up for children: 18px base, 56px touch targets. */
+:root {
+  --paper: #f7f5f0;
+  --surface: #fcfbf8;
+  --ink: #1a1917;
+  --muted: #6b6862;
+  --line: #d9d4ca;
+  --border-strong: #8f8a80;
+  --accent: #c23a1b;
+  --card-back: #2b2926;
+  --matched: #ece7dc;
+  --ot-bg: #e4e9d4;
+  --ot-ink: #3b4718;
+  --nt-bg: #d9e7f0;
+  --nt-ink: #1b4460;
+  --water: #3f7396; /* 3.85:1 against --ground, so the path reads by lightness, not hue alone */
+  --ground: #e9dfc4;
+  --shore: #dfe6cc; /* land on both sides, so the far shore reads as the goal */
+  --night-sky: #1d2740;
+  --night-sea: #23405e;
+  --dawn-sky: #f2d49b;
+  --grass: #dbe6c0;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --touch: 56px;
+  font-family: 'Pretendard Variable', Pretendard, SUIT, system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: 112.5%;
+  line-height: 1.65;
+  color: var(--ink);
+  background: var(--paper);
+  word-break: keep-all;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 2rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+h2 { font-size: 1.5rem; font-weight: 650; line-height: 1.35; letter-spacing: -0.01em; }
+h3 { font-size: 1.25rem; font-weight: 650; line-height: 1.35; }
+.muted { color: var(--muted); }
+[hidden] { display: none !important; }
+
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* Containers that only receive focus from code (after a verse key or on the finish screen). */
+[tabindex='-1']:focus { outline: none; }
+
+/* Festival mode: no text selection, no long-press menu, no double-tap zoom. Pinch zoom stays. */
+html.event { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+html.event * { touch-action: manipulation; }
+
+.app { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; }
+
+.top {
+  display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between;
+  padding: 8px 16px; border-bottom: 1px solid var(--line);
+}
+.top-left, .top-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.brand { font-weight: 700; }
+
+.btn {
+  min-height: var(--touch); padding: 12px 20px; border-radius: var(--r-md);
+  border: 1px solid var(--border-strong); background: var(--surface); font-weight: 500;
+}
+.btn:hover { background: var(--paper); }
+.btn-primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.btn-primary:hover { background: #33312d; }
+.btn-accent { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+.btn-accent:hover { background: #a3301a; } /* .btn:hover would paint it paper-white under white text */
+
+main { width: 100%; max-width: 1100px; margin: 0 auto; padding: 16px; }
+.foot { padding: 12px 16px; color: var(--muted); font-size: 0.8125rem; border-top: 1px solid var(--line); }
+
+.idle-warning {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 20; padding: 16px;
+  background: var(--accent); color: var(--paper); font-weight: 700; text-align: center;
+}
+
+/* Home */
+.home { display: grid; gap: 24px; padding-top: 24px; }
+.game-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.game-tile {
+  width: 100%; text-align: left; display: grid; gap: 8px; padding: 24px;
+  border: 1px solid var(--border-strong); border-radius: var(--r-lg); background: var(--surface);
+}
+.game-tile strong { font-size: 1.5rem; }
+.game-tile span { color: var(--muted); max-width: 40em; }
+.game-tile:hover { border-color: var(--ink); }
+
+/* Level picker */
+.panel { display: grid; gap: 16px; padding-top: 16px; }
+.intro { max-width: 40em; }
+.levels h2 { margin-top: 8px; }
+.level-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.level-btn {
+  display: grid; gap: 4px; justify-items: start; text-align: left; padding: 24px;
+  border: 1px solid var(--border-strong); border-radius: var(--r-lg); background: var(--surface);
+}
+.level-btn strong { font-size: 1.5rem; }
+.level-btn span { font-variant-numeric: tabular-nums; }
+.level-btn small { color: var(--muted); font-size: 0.875rem; }
+.level-btn:hover { border-color: var(--ink); }
+
+/* Memory game */
+.memory { display: grid; gap: 12px; }
+.game-bar { display: flex; gap: 24px; justify-content: center; font-weight: 650; font-variant-numeric: tabular-nums; }
+.card-grid {
+  display: grid; gap: 8px; margin: 0 auto;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  /* Fit the whole grid on screen (tablet landscape is the festival default); below ~80px per card, scroll instead. */
+  width: min(100%, max(calc((100dvh - 240px) * var(--cols) / var(--rows)), calc(var(--cols) * 88px)));
+}
+@media (max-width: 480px) {
+  .card-grid[data-level='challenge'] { --cols: 4 !important; width: 100%; }
+}
+.card {
+  position: relative; aspect-ratio: 1; min-width: var(--touch); padding: 0;
+  border: 0; border-radius: var(--r-lg); background: none; perspective: 800px; container-type: inline-size;
+}
+.card-inner { position: absolute; inset: 0; transition: transform 200ms ease-out; transform-style: preserve-3d; }
+.card:not([data-state='hidden']) .card-inner { transform: rotateY(180deg); }
+.card-back, .card-front {
+  position: absolute; inset: 0; border-radius: var(--r-lg); backface-visibility: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden;
+}
+.card-back { background: var(--card-back); color: var(--paper); font-size: 40cqi; font-weight: 700; }
+.card-front { transform: rotateY(180deg); background: var(--surface); border: 3px solid var(--accent); padding: 4px; gap: 2px; }
+.card[data-state='matched'] .card-front { background: var(--matched); border-color: var(--matched); }
+.card[data-state='matched'] { cursor: default; }
+.card .pic { width: 46cqi; height: 46cqi; font-size: 36cqi; line-height: 1; display: grid; place-items: center; object-fit: contain; }
+.card-name { font-size: clamp(11px, 13cqi, 20px); font-weight: 650; line-height: 1.2; text-align: center; }
+.tag {
+  position: absolute; top: 4px; left: 4px; padding: 0 6px; border-radius: 4px;
+  font-size: clamp(11px, 10cqi, 14px); font-weight: 650; line-height: 1.5;
+}
+.tag-OT { background: var(--ot-bg); color: var(--ot-ink); }
+.tag-NT { background: var(--nt-bg); color: var(--nt-ink); }
+
+.flash {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 10;
+  padding: 16px 24px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line);
+  box-shadow: 0 8px 24px rgb(26 25 23 / 0.18); font-size: 1.25rem; white-space: nowrap;
+}
+.flash:empty { visibility: hidden; }
+
+/* Finish */
+.finish { justify-items: center; text-align: center; padding-top: 24px; }
+.story-pointer {
+  display: flex; gap: 16px; align-items: center; text-align: left; padding: 16px 24px;
+  border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface);
+}
+.story-pointer .pic { width: 64px; height: 64px; font-size: 48px; line-height: 1; display: grid; place-items: center; }
+.story-pointer strong { font-size: 1.25rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+/* Verse draw */
+.verse-draw { display: grid; gap: 12px; justify-items: center; margin-top: 16px; }
+.draw-row { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+.verse-card {
+  width: 160px; min-height: 200px; border-radius: var(--r-lg); border: 0;
+  background: var(--card-back); color: var(--paper); font-size: 3rem; font-weight: 700;
+}
+.verse-card.is-open {
+  width: min(100%, 360px); display: grid; gap: 8px; align-content: center; padding: 24px;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border-strong); font-size: 1rem; font-weight: 400;
+}
+.verse-card .ref { font-size: 1.5rem; }
+.verse-card small { color: var(--muted); }
+
+/* Festival reward: the one accent on this screen. */
+.event-reward {
+  display: grid; gap: 4px; padding: 24px 48px; border-radius: var(--r-lg);
+  background: var(--accent); color: var(--paper); font-weight: 650;
+}
+.event-reward .great { font-size: 1.5rem; }
+.event-reward .talents { font-size: 3rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+
+/* Verse key */
+.verse-key { justify-items: center; text-align: center; }
+.choices { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.choice {
+  min-width: 120px; min-height: var(--touch); padding: 12px 20px; display: grid; gap: 4px; justify-items: center;
+  border: 2px solid var(--border-strong); border-radius: var(--r-md); background: var(--surface); font-size: 1.25rem; font-weight: 650;
+}
+.choice .pic { width: 64px; height: 64px; font-size: 48px; line-height: 1; }
+.choice .pic-emoji { width: auto; min-width: 64px; white-space: nowrap; } /* "🐑🐑🐑" is wider than one picture */
+.choice small { font-size: 0.875rem; font-weight: 500; }
+.choice[data-state='wrong'] { border-style: dashed; color: var(--muted); }
+.choice[data-state='right'] { border-color: var(--ink); border-width: 3px; }
+.vk-status:empty { display: none; }
+.hint { display: grid; gap: 4px; padding: 16px 24px; border: 1px solid var(--border-strong); border-radius: var(--r-lg); }
+.hint strong { font-size: 2rem; line-height: 1.2; }
+
+/* Shared by both new games: a wrong animal, or walking into water. Movement only, no sound or penalty. */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+/* Noah's Ark: field of animals, the ark beside it (landscape) or below it (portrait). */
+.noah, .red-sea { display: grid; gap: 12px; }
+.noah-layout { display: grid; gap: 16px; }
+@media (orientation: landscape) and (min-width: 640px) {
+  .noah-layout { grid-template-columns: 1fr minmax(200px, 260px); align-items: start; }
+}
+.field {
+  display: grid; gap: 8px; margin: 0 auto; grid-template-columns: repeat(var(--cols), 1fr);
+  width: min(100%, max(calc((100dvh - 240px) * var(--cols) / var(--rows)), calc(var(--cols) * 88px)));
+}
+.animal, .slot { aspect-ratio: 1; border-radius: var(--r-lg); }
+.animal {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-width: var(--touch); padding: 4px; border: 2px solid var(--border-strong); background: var(--surface);
+  container-type: inline-size; touch-action: manipulation;
+}
+.animal:hover { border-color: var(--ink); }
+.animal .pic { width: 50cqi; height: 50cqi; font-size: 40cqi; line-height: 1; display: grid; place-items: center; object-fit: contain; }
+.animal-name { font-size: clamp(13px, 14cqi, 22px); font-weight: 650; line-height: 1.2; text-align: center; }
+.animal[aria-pressed='true'] { border: 4px solid var(--ink); background: var(--matched); }
+.check {
+  position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; display: grid; place-items: center;
+  border-radius: var(--r-md); background: var(--ink); color: var(--paper); font-size: 1rem; font-weight: 700;
+}
+.slot { border: 2px dashed var(--line); }
+.animal[data-shake] { animation: shake 300ms ease-out; }
+
+.ark { display: grid; gap: 8px; align-content: start; padding: 16px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+.ark-head { display: flex; align-items: center; gap: 8px; }
+.ark-head .pic { width: 48px; height: 48px; font-size: 40px; line-height: 1; display: grid; place-items: center; }
+.ark-count { font-weight: 650; font-variant-numeric: tabular-nums; }
+.ark-pairs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.ark-pairs li { display: flex; align-items: center; gap: 4px; }
+.ark-pair { display: flex; }
+.ark-pair .pic { width: 32px; height: 32px; font-size: 26px; line-height: 1; display: grid; place-items: center; }
+
+/* Red Sea: grid map, arrow pad beside it (landscape) or below it (portrait). Cells are not tap targets. */
+.sea-layout { display: grid; gap: 16px; justify-items: center; align-items: center; }
+@media (orientation: landscape) and (min-width: 640px) {
+  .sea-layout { grid-template-columns: 1fr 232px; } /* fixed: the map must not resize when Moses gives way to the pad */
+}
+.sea {
+  display: grid; grid-template-columns: repeat(var(--cols), 1fr); border-radius: var(--r-lg); overflow: hidden;
+  background: var(--water); /* hides hairline seams between fractional-width cells */
+  width: min(100%, calc((100dvh - 240px) * var(--cols) / var(--rows)));
+}
+.cell { aspect-ratio: 1; display: grid; place-items: center; background: var(--water); container-type: inline-size; }
+.cell > * { grid-area: 1 / 1; }
+/* Shores are one solid strip of land; the dried path shows its squares so the way across reads as steps. */
+.cell[data-kind='shore'] { background: var(--shore); }
+.sea:not([data-phase='closed']) .cell[data-kind='path'] { background: var(--ground); box-shadow: inset 0 0 0 1px rgb(26 25 23 / 0.15); }
+.cell[data-kind='path'] { transition: background-color 600ms ease-out; } /* = PART_SEA_MS */
+.cell .pic { width: 80cqi; height: 80cqi; font-size: 62cqi; line-height: 1; display: grid; place-items: center; object-fit: contain; }
+.who[data-bump] { animation: shake 300ms ease-out; }
+.sea[data-phase='parting'] .cloud { animation: appear 300ms ease-out 600ms backwards; }
+@keyframes appear { from { opacity: 0; } }
+
+.pad {
+  display: grid; gap: 8px; grid-template-columns: repeat(3, 72px); grid-template-rows: repeat(3, 72px);
+  grid-template-areas: '. up .' 'left . right' '. down .';
+}
+.pad-btn {
+  display: grid; place-items: center; border: 1px solid var(--border-strong); border-radius: var(--r-md);
+  background: var(--surface); font-size: 2rem; font-weight: 700; touch-action: manipulation;
+}
+.pad-btn:hover:not(:disabled) { border-color: var(--ink); }
+.pad-btn:disabled { color: var(--muted); cursor: default; }
+/* Phone landscape: the whole pad must fit without scrolling; 56px is still the touch minimum. */
+@media (max-height: 480px) {
+  .pad { grid-template-columns: repeat(3, var(--touch)); grid-template-rows: repeat(3, var(--touch)); }
+}
+.pad-up { grid-area: up; }
+.pad-left { grid-area: left; }
+.pad-right { grid-area: right; }
+.pad-down { grid-area: down; }
+.moses { display: flex; align-items: center; gap: 12px; padding: 16px 24px; font-size: 1.25rem; font-weight: 650; }
+.moses .pic { width: 48px; height: 48px; font-size: 40px; line-height: 1; display: grid; place-items: center; }
+
+/* Peter's catch: one scene (shore left, boat middle, net in the water), one action button under it. */
+.peter { display: grid; gap: 12px; justify-items: center; }
+.lake {
+  position: relative; aspect-ratio: 2 / 1; overflow: hidden; border-radius: var(--r-lg); container-type: inline-size;
+  width: min(100%, max(320px, calc((100dvh - 340px) * 2)));
+  --sky: var(--night-sky); --sea: var(--night-sea);
+  background: linear-gradient(var(--sky) 0 45%, var(--sea) 45%);
+}
+.lake[data-dawn] { --sky: var(--dawn-sky); --sea: var(--water); }
+.lake .pic { line-height: 1; display: grid; place-items: center; object-fit: contain; }
+.lake > * { position: absolute; }
+.shore { left: 0; bottom: 0; width: 18%; height: 62%; background: var(--ground); border-top-right-radius: 40% 20%; }
+.jesus { left: 2%; bottom: 62%; display: flex; align-items: flex-end; animation: appear 600ms ease-out; }
+.jesus .pic { width: 8cqi; height: 8cqi; font-size: 7cqi; }
+.fire .pic { width: 5cqi; height: 5cqi; font-size: 4.5cqi; }
+.bubble {
+  position: absolute; z-index: 2; padding: 4px 10px; border-radius: var(--r-md);
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border-strong);
+  font-size: clamp(13px, 2.6cqi, 20px); font-weight: 650; line-height: 1.3;
+}
+.jesus .bubble { left: 0; bottom: 100%; margin-bottom: 6px; white-space: nowrap; }
+.boat { left: 50%; bottom: 44%; transform: translateX(-50%); }
+.boat .pic { width: 16cqi; height: 16cqi; font-size: 14cqi; }
+.net { left: var(--x); bottom: 8%; transform: translateX(-50%); display: grid; place-items: center; transition: left 300ms ease-out; }
+.net > * { grid-area: 1 / 1; }
+.net .pic { width: 12cqi; height: 12cqi; font-size: 10cqi; }
+.net[data-casting] { animation: drop 800ms ease-out; } /* = PAUSE_MS */
+@keyframes drop { from { transform: translate(-50%, -40%); opacity: 0; } 40% { opacity: 1; } }
+.catch { display: grid; grid-template-columns: repeat(4, auto); gap: 0; }
+.catch .pic { width: 4.5cqi; height: 4.5cqi; font-size: 3.8cqi; }
+.peter-status { min-height: 1.65em; font-weight: 650; font-variant-numeric: tabular-nums; text-align: center; }
+.pull-progress { width: min(100%, 360px); height: 16px; accent-color: var(--ink); }
+.peter-action { min-width: 240px; font-size: 1.25rem; font-weight: 650; }
+.peter-action[aria-disabled] { opacity: 0.55; cursor: default; }
+
+/* Lost sheep: a field of grass; only hiding places are buttons. Wide fields slide sideways (native scroll). */
+.lost-sheep { display: grid; gap: 12px; }
+.lost-sheep .game-bar { flex-wrap: wrap; gap: 4px 24px; text-align: center; }
+.pasture-wrap { display: grid; gap: 8px; align-items: center; }
+.pasture-wrap[data-wide] { grid-template-columns: var(--touch) 1fr var(--touch); }
+.slide-btn { width: var(--touch); padding: 0; font-size: 1.25rem; }
+@media (max-width: 600px) {
+  .pasture-wrap[data-wide] { grid-template-columns: 1fr 1fr; grid-template-areas: 'field field' 'left right'; }
+  .pasture-wrap[data-wide] .pasture { grid-area: field; }
+  .slide-left { grid-area: left; justify-self: start; }
+  .slide-right { grid-area: right; justify-self: end; }
+}
+.pasture { container-type: inline-size; overflow-x: auto; scroll-behavior: smooth; border-radius: var(--r-lg); }
+.meadow {
+  /* Six cells fill the screen width; wide fields (12 columns) are twice that. Shrink to fit the height, never below 56px. */
+  --cell: max(var(--touch), min(100cqi / 6, (100dvh - 300px) / var(--rows)));
+  display: grid; grid-template-columns: repeat(var(--cols), var(--cell)); grid-auto-rows: var(--cell);
+  width: max-content; margin: 0 auto; background: var(--grass); border-radius: var(--r-lg);
+}
+.pasture-wrap[data-wide] .meadow { --cell: max(var(--touch), 100cqi / 6); } /* always twice the visible width */
+.spot {
+  position: relative; display: grid; place-items: center; padding: 0; container-type: inline-size; touch-action: manipulation;
+  border: 2px solid rgb(59 71 24 / 0.45); border-radius: var(--r-lg); background: rgb(252 251 248 / 0.35);
+}
+.spot:hover { border-color: var(--ink); }
+.spot > * { grid-area: 1 / 1; }
+.spot .pic { width: 70cqi; height: 70cqi; font-size: 56cqi; line-height: 1; display: grid; place-items: center; object-fit: contain; }
+.place { position: relative; z-index: 1; }
+.place[data-shake] { animation: shake 300ms ease-out; }
+/* Toddler clue: half the sheep peeks out from behind the hiding place. */
+.peek { position: absolute; right: 2%; bottom: 2%; }
+.peek .pic { width: 50cqi; height: 50cqi; font-size: 40cqi; }
+/* Older children: only a small tuft of wool beside it. */
+.wool { position: absolute; z-index: 2; left: 4%; bottom: 4%; }
+.wool .pic { width: 24cqi; height: 24cqi; font-size: 20cqi; }
+.spot[data-looked] { border-style: dashed; }
+.spot[data-looked] .place { opacity: 0.45; }
+.spot[data-found] { border: 4px solid var(--ink); background: var(--surface); }
+.spot .bubble { z-index: 3; top: 4px; width: 92%; font-size: clamp(12px, 14cqi, 16px); text-align: center; align-self: start; position: relative; }
+.sheep-status { min-height: 1.65em; font-weight: 650; text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .card-inner, .cell[data-kind='path'], .net { transition: none; }
+  .sea[data-phase='parting'] .cloud, .jesus, .net[data-casting] { animation: none; }
+  .pasture { scroll-behavior: auto; }
+  /* No movement: mark the shake with an outline instead. */
+  .animal[data-shake], .who[data-bump], .place[data-shake] { animation: none; outline: 3px dashed var(--ink); outline-offset: -3px; }
+}
+
+/* Phones: drop the brand text so the header needs fewer rows. */
+@media (max-width: 480px) {
+  .brand { display: none; }
+}
