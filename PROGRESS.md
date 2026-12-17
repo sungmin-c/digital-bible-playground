@@ -212,3 +212,15 @@
 - 검증 증거: push 후 `git ls-remote origin main`과 로컬 HEAD 비교.
 - 미해결: LICENSE 파일 없음.
 - 다음 단계: 필요하면 LICENSE 추가, GitHub Pages 배포.
+
+## 2026-12-17 · MIT LICENSE + GitHub Pages 배포 확인
+- 한 일: 원격에 이미 있던 `LICENSE`(MIT, "Copyright (c) 2026 sungmin-c", 커밋 91827cc)와 gh-pages 배포(1f257b0)를 확인하고 로컬 main을 fast-forward. 이번 세션에서 새로 만든 파일·커밋·push 없음.
+- 검증 증거: `npm test` → tests 15, pass 15, fail 0. `npm run build` → 성공, JS 183.24KB. GitHub API `license.spdx_id` = MIT. 라이브 https://sungmin-c.github.io/digital-bible-playground/ 의 index.html이 가리키는 `index-Dj_3M-wo.js`·`index-CgO_WIov.css`가 방금 빌드한 해시와 같고 둘 다 HTTP 200.
+- 미해결: Pages가 gh-pages 브랜치(legacy) 방식이라 main을 고쳐도 자동 배포 안 됨(수동으로 dist를 gh-pages에 올려야 함). 브라우저로 라이브 화면 직접 확인은 안 함. initiate.md의 "MIT + CC BY 4.0"과 달리 콘텐츠용 CC BY 4.0은 아직 없음.
+- 다음 단계: 자동 배포가 필요하면 GitHub Actions 워크플로 추가. 장절 사람 대조, 폰트, 이미지.
+
+## 2026-12-17 · GitHub Actions 자동 배포 워크플로 추가
+- 한 일: `.github/workflows/deploy.yml` 추가. main push → `npm ci` → `npm test` → `npm run build` → `dist`를 Pages에 배포. build 잡이 실패하면 deploy 잡은 실행되지 않음(`needs: build`). 커밋·push·Pages 설정 변경은 아직 안 함.
+- 검증 증거: 로컬 `npm test` → tests 15, pass 15, fail 0. `npm run build` → exit 0, dist에 index.html·assets·images. 워크플로 자체는 **미검증**(Actions에서 실행 전).
+- 미해결: Pages Source가 아직 `gh-pages` 브랜치(legacy). Settings → Pages → Source를 "GitHub Actions"로 바꿔야 이 워크플로가 배포함. gh-pages 브랜치는 전환 확인 후 삭제 가능.
+- 다음 단계: 워크플로 커밋·push → Pages Source 전환 → Actions 실행 결과와 라이브 해시 확인.
